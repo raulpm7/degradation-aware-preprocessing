@@ -1,7 +1,6 @@
-"""Accuracy before/after preprocessing and feature scores for JPEG compression.
-
-Run from the repo root:  python src/eval_blocks.py
-"""
+# Evaluates the JPEG code on CIFAR-10-C with the pretrained ResNet-20.
+# For each severity it prints accuracy before and after preprocessing and the average feature score.
+# Run from the repo root: python src/eval_blocks.py
 import sys
 from pathlib import Path
 
@@ -9,13 +8,13 @@ import numpy as np
 import torch
 
 sys.path.insert(0, str(Path(__file__).parent))
-from data import load_clean_test  # noqa: E402
-from models import load_model  # noqa: E402
-from preprocess import blocks as pre  # noqa: E402
-from features import blocks as feat  # noqa: E402
+from data import load_clean_test
+from models import load_model
+from preprocess import blocks as pre
+from features import blocks as feat
 
 C_DIR = Path("data/CIFAR-10-C")
-N_PER_SEVERITY = 2000  # use 10000 for the full set
+N_PER_SEVERITY = 2000
 MEAN = np.array([0.4914, 0.4822, 0.4465], dtype=np.float32)
 STD = np.array([0.2023, 0.1994, 0.2010], dtype=np.float32)
 
