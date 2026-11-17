@@ -10,9 +10,9 @@ from models import load_model
 C_DIR = Path("data/CIFAR-10-C")
 RESULTS_DIR = Path("results")
 CORRUPTIONS = [
-    "gaussian_noise", "impulse_noise",   # Raúl
-    "defocus_blur", "motion_blur",       # Mark
-    "jpeg_compression", "pixelate",      # Jordan
+    "gaussian_noise", "impulse_noise",   
+    "defocus_blur", "motion_blur",       
+    "jpeg_compression", "pixelate",      
     "brightness", "contrast",            
 ]
 
@@ -38,7 +38,7 @@ for name in CORRUPTIONS:
         rows.append({"corruption": name, "severity": s + 1, "method": "none", "accuracy": acc})
         print(f"{name} sev {s + 1}: {acc:.4f}")
 
-# Save in long format
+# Save
 results = pd.DataFrame(rows)
 RESULTS_DIR.mkdir(exist_ok=True)
 results.to_csv(RESULTS_DIR / "baseline.csv", index=False)
