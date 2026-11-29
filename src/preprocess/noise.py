@@ -1,10 +1,51 @@
 """Preprocessing for noise degradations."""
 import numpy as np
 import cv2 
+from scipy.ndimage import uniform_filter
 
-def gaussian_noise(images):
+def mean_filter(images, size=3):
+    """images: (N, 32, 32, 3) uint8 -> (N, 32, 32, 3) uint8
+    Arithmetic mean filter on each channel (size x size window, no mixing across channels)."""
+    out = uniform_filter(images.astype(np.float32), size=(1, size, size, 1))
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+def _estimate_sigma(img, block=4, pct=10, sat_margin=10):
+    """img: (32, 32, 3) uint8 -> estimated gaussian noise std.
+    Noise is measured in the flattest 4x4 blocks (all channels pooled), where the
+    image itself barely varies (G&W ch. 5, estimation of noise srtatistics)."""
+    variances = []
+    for ch in range(3):
+        c = img[:, :, ch].astype(np.float32)
+        n = c.shape[0] // block
+        blocks = c.reshape(n, block, n, block).transpose(0, 2, 1, 3).reshape(-1, block * block)
+        means = blocks.mean(axis=1)
+        variances.append(blocks[(means > sat_margin) & (means < 255 - sat_margin) ].var(axis=1, ddof=1))
+    variances = np.concatenate(variances)
+    if variances.size == 0:  # fully saturated image
+        return 0.0
+    return float(np.sqrt(np.percentile(variances, pct)))
+
+def _adaptive_local_channel(g, noise_var, size):
+    """g: (32, 32) one channel -> (32, 32) float32
+    Adaptive local noise reduction filter (G&W ch. 5): f = g - (noise_var / local_var) * (g - local_mean)"""
+    g = g.astype(np.float32)
+    local_mean = uniform_filter(g, size)
+    local_var = np.maximum(uniform_filter(g * g, size) - local_mean**2, 0)  # >= 0 despite rounding errors
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ratio = np.where(local_var != 0, np.minimum(noise_var / local_var, 1), 1)  # ratio clipped to 1
+    return g - ratio * (g - local_mean)
+
+def _adaptive_local_image(img, size):
+    """img: (32, 32, 3) uint8 -> (32, 32, 3) uint8, same noise variance for the three channels"""
+    noise_var = _estimate_sigma(img) ** 2
+    channels = [_adaptive_local_channel(img[:, :, ch], noise_var, size) for ch in range(3)]
+    return np.clip(np.stack(channels, axis=2), 0, 255).astype(np.uint8)
+
+def gaussian_noise(images, size=3):
     """images: (N, 32, 32, 3) uint8 -> (N, 32, 32, 3) uint8"""
-    raise NotImplementedError
+    return np.stack([_adaptive_local_image(img, size) for img in images])
+
+
 
 def median_filter(images, ksize=3):
     """images: (N, 32, 32, 3) uint8 -> (N, 32, 32, 3) uint8"""
@@ -46,3 +87,4 @@ def _adaptive_median_image(img, s_max):
 def impulse_noise(images, s_max=7):
     """images: (N, 32, 32, 3) uint8 -> (N, 32, 32, 3) uint8"""
     return np.stack([_adaptive_median_image(img, s_max) for img in images])
+

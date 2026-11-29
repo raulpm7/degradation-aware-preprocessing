@@ -226,3 +226,4 @@ checkpoints/
 .DS_Store
 
 notebooks/noise.ipynb
+notebooks/noise_gaussian.ipynb
