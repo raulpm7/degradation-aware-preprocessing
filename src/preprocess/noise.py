@@ -9,7 +9,7 @@ def mean_filter(images, size=3):
     out = uniform_filter(images.astype(np.float32), size=(1, size, size, 1))
     return np.clip(out, 0, 255).astype(np.uint8)
 
-def _estimate_sigma(img, block=4, pct=10, sat_margin=10):
+def estimate_sigma(img, block=4, pct=10, sat_margin=10):
     """img: (32, 32, 3) uint8 -> estimated gaussian noise std.
     Noise is measured in the flattest 4x4 blocks (all channels pooled), where the
     image itself barely varies (G&W ch. 5, estimation of noise srtatistics)."""

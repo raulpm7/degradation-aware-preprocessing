@@ -2,11 +2,16 @@
 # impulse_noise: fraction of values at 0 or 255 that differ by more than min_jump from their 3x3 median (isolated extremes, not saturated regions).
 import numpy as np
 import cv2
+from preprocess.noise import estimate_sigma
 
 
 def gaussian_noise(images):
-    """images: (N, 32, 32, 3) uint8 -> (N,) float score"""
-    raise NotImplementedError
+    """images: (N, 32, 32, 3) uint8 -> (N,) float score
+    Estimated noise std from the flattest 4x4 blocks (same estimator as the filter)."""
+    scores = np.empty(len(images))
+    for k, img in enumerate(images):
+        scores[k] = estimate_sigma(img)
+    return scores
 
 
 def impulse_noise(images, min_jump=50):
