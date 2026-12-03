@@ -1,60 +1,48 @@
 from pathlib import Path
-
 import pandas as pd
 import matplotlib.pyplot as plt
 
 baseline = pd.read_csv("results/baseline.csv")
 blur = pd.read_csv("results/blur.csv")
+adaptive = pd.read_csv("results/blur_adaptive.csv")
 
-results = pd.concat([baseline, blur])
+adaptive = adaptive[adaptive["corruption"] == "defocus_blur"]
 
-corruptions = ["defocus_blur", "motion_blur"]
+results = pd.concat([baseline, blur, adaptive], ignore_index=True)
 
-methods = {
-    "none": "Baseline",
-    "laplacian": "Laplacian",
-    "unsharp": "Unsharp Masking",
-    "wiener": "Wiener Filter"
-}
+Path("results").mkdir(exist_ok=True)
 
-for corruption in corruptions:
+for corruption in ["defocus_blur", "motion_blur"]:
+
+    data = results[results["corruption"] == corruption]
 
     plt.figure(figsize=(8, 5))
 
-    for method, label in methods.items():
-
-        data = results[
-            (results["corruption"] == corruption)
-            & (results["method"] == method)
-        ]
-
-        data = data.sort_values("severity")
+    for method in data["method"].unique():
+        values = data[data["method"] == method]
+        values = values.sort_values("severity")
 
         plt.plot(
-            data["severity"],
-            data["accuracy"] * 100,
+            values["severity"],
+            values["accuracy"] * 100,
             marker="o",
-            label=label
+            label=method
         )
 
-    plt.title(
-        corruption.replace("_", " ").title()
-        + " Classification Accuracy"
-    )
-
-    plt.xlabel("Severity Level")
+    plt.xlabel("Blur Severity")
     plt.ylabel("Classification Accuracy (%)")
+    plt.title(corruption.replace("_", " ").title())
     plt.xticks([1, 2, 3, 4, 5])
     plt.ylim(0, 100)
-    plt.grid(True)
     plt.legend()
+    plt.grid(True)
     plt.tight_layout()
 
     plt.savefig(
-        Path("results") / f"{corruption}_accuracy.png",
+        f"results/{corruption}_accuracy.png",
         dpi=300
     )
 
     plt.close()
 
-print("Both blur graphs saved successfully.")
+print("Graphs saved successfully.")
