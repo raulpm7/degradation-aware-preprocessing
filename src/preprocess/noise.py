@@ -21,7 +21,7 @@ def estimate_sigma(img, block=4, pct=10, sat_margin=10):
         means = blocks.mean(axis=1)
         variances.append(blocks[(means > sat_margin) & (means < 255 - sat_margin) ].var(axis=1, ddof=1))
     variances = np.concatenate(variances)
-    if variances.size == 0:  # fully saturated image
+    if variances.size == 0: 
         return 0.0
     return float(np.sqrt(np.percentile(variances, pct)))
 
@@ -37,7 +37,7 @@ def _adaptive_local_channel(g, noise_var, size):
 
 def _adaptive_local_image(img, size):
     """img: (32, 32, 3) uint8 -> (32, 32, 3) uint8, same noise variance for the three channels"""
-    noise_var = _estimate_sigma(img) ** 2
+    noise_var = estimate_sigma(img) ** 2
     channels = [_adaptive_local_channel(img[:, :, ch], noise_var, size) for ch in range(3)]
     return np.clip(np.stack(channels, axis=2), 0, 255).astype(np.uint8)
 
@@ -58,22 +58,21 @@ def median_filter(images, ksize=3):
 def _adaptive_median_channel(img, s_max):
     """img: (32, 32) uint8, one channel -> (32, 32) uint8"""
     p = s_max // 2
-    padded = np.pad(img, p, mode="reflect")  # extra border so the window fits at the corners
+    padded = np.pad(img, p, mode="reflect")  
     out = img.copy()
 
     for y in range(img.shape[0]):
         for x in range(img.shape[1]):
             g = img[y, x]
-            for s in range(3, s_max + 1, 2):  # windows 3x3, 5x5, ..., s_max x s_max
+            for s in range(3, s_max + 1, 2):  
                 r = s // 2
                 window = padded[y + p - r : y + p + r + 1, x + p - r : x + p + r + 1]
                 zmin, zmed, zmax = window.min(), np.median(window), window.max()
 
-                if zmin < zmed < zmax:         # Stage A: the median is reliable
-                    if not (zmin < g < zmax):  # Stage B: g is an impulse
+                if zmin < zmed < zmax:         
+                    if not (zmin < g < zmax):  
                         out[y, x] = zmed
-                    break                      # decided, no need to grow the window
-            # if no window gives a reliable median, out[y, x] stays as g
+                    break                      
     return out
 
 def _adaptive_median_image(img, s_max):
