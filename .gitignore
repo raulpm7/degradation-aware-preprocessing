@@ -224,3 +224,6 @@ checkpoints/
 *.npy
 *.pt
 .DS_Store
+
+notebooks/noise_impulse.ipynb
+notebooks/noise_gaussian.ipynb
