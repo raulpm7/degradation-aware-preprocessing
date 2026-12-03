@@ -82,4 +82,5 @@ for s in range(5):
 
 # Save
 results = pd.DataFrame(rows)
+results.to_csv(RESULTS_DIR / "noise.csv", index=False)
 print(results)
