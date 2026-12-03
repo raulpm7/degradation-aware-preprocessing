@@ -1,0 +1,11 @@
+corruption,severity,method,accuracy
+jpeg_compression,1,bilateral,0.8523
+jpeg_compression,2,bilateral,0.8064
+jpeg_compression,3,bilateral,0.789
+jpeg_compression,4,bilateral,0.7627
+jpeg_compression,5,bilateral,0.7253
+pixelate,1,adaptive_smooth,0.8779
+pixelate,2,adaptive_smooth,0.8308
+pixelate,3,adaptive_smooth,0.7912
+pixelate,4,adaptive_smooth,0.6899
+pixelate,5,adaptive_smooth,0.6519
