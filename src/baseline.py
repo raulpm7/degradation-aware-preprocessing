@@ -12,8 +12,7 @@ RESULTS_DIR = Path("results")
 CORRUPTIONS = [
     "gaussian_noise", "impulse_noise",   
     "defocus_blur", "motion_blur",       
-    "jpeg_compression", "pixelate",      
-    "brightness", "contrast",            
+    "jpeg_compression", "pixelate",               
 ]
 
 model = load_model()
