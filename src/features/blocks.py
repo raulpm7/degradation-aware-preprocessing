@@ -1,5 +1,6 @@
 # Detection features for block-artifact degradations in CIFAR-10-C.
 # jpeg_compression: fraction of high-frequency 8x8 DCT coefficients that are ~0 (JPEG zeroes them).
+# pixelate: fraction of neighboring pixels that are almost identical (pixelation copies values).
 import cv2
 import numpy as np
 
@@ -17,6 +18,9 @@ def jpeg_compression(images, thr=0.5):
     return scores
 
 
-def pixelate(images):
+def pixelate(images, tol=1.0):
     """images: (N, 32, 32, 3) uint8 -> (N,) float score"""
-    raise NotImplementedError
+    g = images.astype(np.float32) @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+    dx = np.abs(np.diff(g, axis=2)) <= tol
+    dy = np.abs(np.diff(g, axis=1)) <= tol
+    return (dx.mean(axis=(1, 2)) + dy.mean(axis=(1, 2))) / 2
