@@ -7,3 +7,5 @@ scikit-image
 opencv-python
 scikit-learn
 scipy
+joblib
+ipykernel
