@@ -7,27 +7,13 @@ import pandas as pd
 from evaluate import accuracy
 from models import load_model
 
+from preprocess.blur import laplacian_sharpening
+from preprocess.blur import unsharp_masking
+
 C_DIR = Path("data/CIFAR-10-C")
 RESULTS_DIR = Path("results")
 
 CORRUPTIONS = ["defocus_blur", "motion_blur"]
-
-
-def laplacian_sharpening(image):
-    kernel = np.array([
-        [0, -1, 0],
-        [-1, 5, -1],
-        [0, -1, 0]
-    ], dtype=np.float32)
-
-    return cv2.filter2D(image, -1, kernel)
-
-
-def unsharp_masking(image):
-    blurred = cv2.GaussianBlur(image, (3, 3), 1.0)
-    sharpened = cv2.addWeighted(image, 1.5, blurred, -0.5, 0)
-
-    return sharpened
 
 
 def wiener_filter(image):
